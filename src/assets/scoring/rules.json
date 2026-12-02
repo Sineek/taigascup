@@ -1,6 +1,10 @@
 {
-  "version": "011226",
+  "version": "021226",
   "pointCap": 100,
+  "unlimitedCopies": [
+    "OP01-075",
+    "OP18-093"
+  ],
   "rarityPointCaps": {
     "vanilla": 4,
     "common": 4,
