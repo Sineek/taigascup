@@ -7,6 +7,7 @@ interface Rules {
   pointCap: number;
   leaders: Record<string, number>;
   cards: Record<string, number>;
+  unlimitedCopies?: string[];
 }
 
 interface DeckLine {
@@ -115,7 +116,10 @@ export class DeckCalculatorComponent {
     for (const card of parsed.slice(1)) {
       counts.set(card.code, (counts.get(card.code) ?? 0) + card.quantity);
     }
-    const tooMany = [...counts].find(([, quantity]) => quantity > 4);
+    const unlimitedCopies = new Set(this.rules.unlimitedCopies ?? []);
+    const tooMany = [...counts].find(
+      ([code, quantity]) => quantity > 4 && !unlimitedCopies.has(code),
+    );
     if (tooMany) {
       this.error = `O código ${tooMany[0]} aparece ${tooMany[1]} vezes (máximo: 4).`;
       return;
