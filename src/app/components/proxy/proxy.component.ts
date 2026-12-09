@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { jsPDF } from 'jspdf';
+import { CardCatalogEntry, CardColor } from '../../models/card-catalog.model';
+import { CardCatalogService } from '../../services/card-catalog.service';
 
-type CardColor = 'red' | 'green' | 'blue' | 'purple' | 'black' | 'yellow';
 type ProxyInputMode = 'search' | 'list';
-interface CardCatalogEntry { code: string; name: string; colors: CardColor[]; image: string; thumbnail: string; }
 interface ProxyItem extends CardCatalogEntry { quantity: number; }
 
 const COLOR_SEARCH_ALIASES: Record<CardColor, string> = {
@@ -44,12 +44,11 @@ export class ProxyComponent {
   previewCard: CardCatalogEntry | null = null;
   private previewTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor() {
-    const catalogUrl = `assets/library/cards.json?v=${Date.now()}`;
-    fetch(catalogUrl, { cache: 'no-store' }).then((response) => response.json()).then((cards: CardCatalogEntry[]) => {
-      this.cards = [...cards].sort((left, right) => this.compareCardCodes(left.code, right.code));
-    })
-      .catch(() => this.message = 'Não foi possível carregar o catálogo de cartas.');
+  constructor(private readonly cardCatalog: CardCatalogService) {
+    this.cardCatalog.getCards().subscribe({
+      next: (cards) => { this.cards = cards; },
+      error: () => { this.message = 'Não foi possível carregar o catálogo de cartas.'; },
+    });
   }
 
   get filteredCards(): CardCatalogEntry[] {
@@ -100,7 +99,7 @@ export class ProxyComponent {
       if (!line) continue;
       const match = line.match(/^(\d+)\s*x?\s*([A-Za-z]{1,5}\d{0,2}-\d{3})$/i);
       if (!match) { missing.push(line); continue; }
-      const card = this.cards.find((entry) => entry.code === match[2].toUpperCase());
+      const card = this.cardCatalog.findCard(match[2]);
       if (card) this.addCard(card, Number(match[1])); else missing.push(match[2].toUpperCase());
     }
     this.message = missing.length ? `Não encontradas: ${missing.join(', ')}` : 'Lista adicionada ao painel.';
@@ -164,27 +163,6 @@ export class ProxyComponent {
     const aliases = colors.map((color) => COLOR_SEARCH_ALIASES[color]).join(' ');
     const multi = colors.length > 1 ? 'multicolor multicor multicolored multicolorida multicolorido' : '';
     return this.normalize(`${card.code} ${card.name} ${aliases} ${multi}`);
-  }
-
-  private compareCardCodes(left: string, right: string): number {
-    const leftParts = this.parseCardCode(left);
-    const rightParts = this.parseCardCode(right);
-    const familyPriority: Record<string, number> = { OP: 0, EB: 1, ST: 2, P: 3 };
-    const leftPriority = familyPriority[leftParts.family] ?? 10;
-    const rightPriority = familyPriority[rightParts.family] ?? 10;
-    return leftPriority - rightPriority
-      || rightParts.collection - leftParts.collection
-      || rightParts.number - leftParts.number
-      || right.localeCompare(left, undefined, { numeric: true });
-  }
-
-  private parseCardCode(code: string): { family: string; collection: number; number: number } {
-    const match = code.toUpperCase().match(/^([A-Z]+)(\d*)-(\d+)$/);
-    return {
-      family: match?.[1] ?? code.toUpperCase(),
-      collection: Number(match?.[2] ?? -1),
-      number: Number(match?.[3] ?? -1),
-    };
   }
 
   private normalize(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }

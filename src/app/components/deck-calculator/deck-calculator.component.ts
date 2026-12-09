@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { CardCatalogService } from '../../services/card-catalog.service';
 
 interface Rules {
   version: string;
@@ -34,7 +35,11 @@ export class DeckCalculatorComponent {
   total = 0;
   evaluated = false;
 
-  constructor(private readonly http: HttpClient) {
+  constructor(
+    private readonly http: HttpClient,
+    private readonly cardCatalog: CardCatalogService,
+  ) {
+    this.cardCatalog.getCards().subscribe({ error: () => undefined });
     this.http.get<Rules>(`assets/scoring/rules.json?v=${Date.now()}`).subscribe({
       next: (rules) => {
         this.rules = rules;
@@ -57,8 +62,7 @@ export class DeckCalculatorComponent {
   }
 
   cardImagePath(code: string): string {
-    const collection = code.split('-')[0];
-    return `assets/library/Cards/${collection}/${code}_small.jpg`;
+    return this.cardCatalog.imageUrl(code);
   }
 
   imageLoadError(code: string): void {

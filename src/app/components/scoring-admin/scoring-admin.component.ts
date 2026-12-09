@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, of } from 'rxjs';
+import { CardCatalogService } from '../../services/card-catalog.service';
 
 interface Rules {
   version: string;
@@ -17,16 +19,21 @@ interface Rules {
 export class ScoringAdminComponent {
   rules: Rules | null = null;
   missingImages = new Set<string>();
-  fullSizeImages = new Set<string>();
   error = '';
   loading = true;
   readonly leadersPerPage = 10;
   leaderPage = 1;
   selectedCardCollection = '';
 
-  constructor(private readonly http: HttpClient) {
-    this.http.get<Rules>(`assets/scoring/rules.json?v=${Date.now()}`).subscribe({
-      next: (rules) => {
+  constructor(
+    private readonly http: HttpClient,
+    private readonly cardCatalog: CardCatalogService,
+  ) {
+    forkJoin({
+      rules: this.http.get<Rules>(`assets/scoring/rules.json?v=${Date.now()}`),
+      cards: this.cardCatalog.getCards().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ rules }) => {
         this.rules = rules;
         this.selectedCardCollection = this.cardCollections[0] ?? '';
         this.loading = false;
@@ -66,17 +73,10 @@ export class ScoringAdminComponent {
   }
 
   cardImagePath(code: string): string {
-    const collection = code.split('-')[0];
-    const fileName = this.fullSizeImages.has(code) ? `${code}.jpg` : `${code}_small.jpg`;
-    return `assets/library/Cards/${collection}/${fileName}`;
+    return this.cardCatalog.imageUrl(code);
   }
 
   imageLoadError(code: string): void {
-    if (!this.fullSizeImages.has(code)) {
-      this.fullSizeImages.add(code);
-      return;
-    }
-
     this.missingImages.add(code);
   }
 

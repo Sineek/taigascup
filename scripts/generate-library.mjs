@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 const libraryRoot = path.join(projectRoot, 'src', 'assets', 'library');
-const categories = ['wheels', 'backgrounds'];
+// Imagens de cartas (inclusive Líderes) vêm só de Cards/ via cards.json; aqui ficam apenas as rodas.
 const allowedExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 const colorAliases = new Map([
   ['red', 'red'], ['vermelho', 'red'], ['vermelha', 'red'],
@@ -80,6 +80,8 @@ async function generateCards() {
   try { names = JSON.parse(await fs.readFile(path.join(libraryRoot, 'card-names.json'), 'utf8')); } catch {}
   let colors = {};
   try { colors = JSON.parse(await fs.readFile(path.join(libraryRoot, 'card-colors.json'), 'utf8')); } catch {}
+  let leaderCodes = new Set();
+  try { leaderCodes = new Set(JSON.parse(await fs.readFile(path.join(libraryRoot, 'card-leaders.json'), 'utf8')).map((code) => String(code).toUpperCase())); } catch {}
   if (!byCode.size) {
     try { return JSON.parse(await fs.readFile(path.join(libraryRoot, 'cards.json'), 'utf8')); } catch { return []; }
   }
@@ -88,18 +90,21 @@ async function generateCards() {
     const preview = missingColorCodes.slice(0, 20).join(', ');
     console.warn(`Cores não cadastradas (${missingColorCodes.length}): ${preview}${missingColorCodes.length > 20 ? ', …' : ''}`);
   }
+  const missingLeaderCodes = [...leaderCodes].filter((code) => !byCode.has(code));
+  if (missingLeaderCodes.length) console.warn(`Líderes sem imagem em Cards/ (${missingLeaderCodes.length}): ${missingLeaderCodes.join(', ')}`);
   return [...byCode.values()].map((card) => ({
     ...card,
     name: names[card.code] ?? card.code,
     colors: normalizeCardColors(colors[card.code], card.code),
     image: card.image || card.thumbnail,
     thumbnail: card.thumbnail || card.image,
+    ...(leaderCodes.has(card.code) ? { leader: true } : {}),
   }))
     .sort((a, b) => a.code.localeCompare(b.code, 'pt-BR', { numeric: true }));
 }
 
 await ensureDirectory(libraryRoot);
-const [wheels, backgrounds, cards] = await Promise.all([...categories.map(generateCategory), generateCards()]);
-await fs.writeFile(path.join(libraryRoot, 'library.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), wheels, backgrounds }, null, 2)}\n`, 'utf8');
+const [wheels, cards] = await Promise.all([generateCategory('wheels'), generateCards()]);
+await fs.writeFile(path.join(libraryRoot, 'library.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), wheels }, null, 2)}\n`, 'utf8');
 await fs.writeFile(path.join(libraryRoot, 'cards.json'), `${JSON.stringify(cards)}\n`, 'utf8');
-console.log(`Biblioteca atualizada: ${wheels.length} rodas, ${backgrounds.length} backgrounds e ${cards.length} cartas.`);
+console.log(`Biblioteca atualizada: ${wheels.length} rodas e ${cards.length} cartas (${cards.filter((card) => card.leader).length} líderes).`);

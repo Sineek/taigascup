@@ -17,7 +17,6 @@ export class ImageLibraryService {
           of({
             generatedAt: '',
             wheels: [],
-            backgrounds: [],
           }),
         ),
         shareReplay(1),

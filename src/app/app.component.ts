@@ -8,7 +8,7 @@ import { ProxyComponent } from './components/proxy/proxy.component';
 import { StoreComponent } from './components/store/store.component';
 import { PostPreviewComponent } from './components/post-preview/post-preview.component';
 import { createInitialState, GeneratorState, WheelLeaderState } from './models/post-generator.model';
-import { LeaderCatalogService } from './services/leader-catalog.service';
+import { CardCatalogService } from './services/card-catalog.service';
 import { PostRendererService } from './services/post-renderer.service';
 
 type Page = 'home' | 'generator' | 'calculator' | 'tournament' | 'admin' | 'proxy' | 'store';
@@ -53,7 +53,7 @@ export class AppComponent implements AfterViewInit, OnInit {
   private wheelAdjustmentsSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
-    private readonly leaderCatalog: LeaderCatalogService,
+    private readonly cardCatalog: CardCatalogService,
     private readonly renderer: PostRendererService,
   ) {}
 
@@ -132,7 +132,7 @@ export class AppComponent implements AfterViewInit, OnInit {
           a.byes - b.byes ||
           a.nick.localeCompare(b.nick),
         );
-      const leaders = await firstValueFrom(this.leaderCatalog.getLeaders());
+      const leaders = await firstValueFrom(this.cardCatalog.getLeaders());
       const leaderByCode = new Map(leaders.map((leader) => [leader.code.toUpperCase(), leader]));
 
       const top4Standings = standings.slice(0, 4);

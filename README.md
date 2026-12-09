@@ -26,27 +26,26 @@ Depois acesse `http://localhost:4200`.
 
 Você pode continuar usando os inputs de arquivo normalmente ou clicar em **📚 Abrir biblioteca**.
 
-Coloque as imagens nas seguintes pastas:
+### Fonte única das imagens de cartas
+
+Todas as prévias de carta do app (filtro de líder do torneio, calculadora offmeta, tabela de pontuação, proxy, gerador de post, biblioteca da colocação e roda de líderes) usam o mesmo catálogo, através do `CardCatalogService` (`src/app/services/card-catalog.service.ts`).
+
+O catálogo `src/assets/library/cards.json` é gerado a partir de:
 
 ```text
 src/assets/library/
-├── wheels/
-│   ├── OP14/
-│   │   └── roda-op14.png
-│   └── OP15/
-│       └── roda-op15.png
-└── backgrounds/
-    ├── OP14/
-    │   ├── luffy.png
-    │   └── zoro.png
-    └── OP15/
-        ├── nami.png
-        └── shanks.png
+├── Cards/<coleção>/<código>.png|jpg        imagem cheia (proxy e posts)
+├── Cards/<coleção>/<código>_small.jpg      miniatura (prévias)
+├── card-names.json                         nome de cada código
+├── card-colors.json                        cores de cada código
+└── card-leaders.json                       códigos que são Líderes
 ```
 
-A primeira subpasta vira automaticamente o filtro de coleção. Por exemplo, tudo dentro de `backgrounds/OP15/` aparece na coleção **OP15**.
+Para adicionar uma coleção nova: coloque as imagens em `Cards/<coleção>/`, cadastre nomes e cores, inclua os Líderes em `card-leaders.json` e rode `npm run library:generate`.
 
-Imagens colocadas diretamente dentro de `wheels/` ou `backgrounds/` aparecem como coleção **Geral**.
+### Rodas
+
+As imagens de roda ficam em `src/assets/library/wheels/<coleção>/`. A primeira subpasta vira o filtro de coleção; imagens soltas em `wheels/` aparecem como **Geral**.
 
 Formatos reconhecidos: PNG, JPG/JPEG e WEBP.
 

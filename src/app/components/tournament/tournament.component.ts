@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LeaderCatalogEntry } from '../../models/leader-catalog.model';
-import { LeaderCatalogService } from '../../services/leader-catalog.service';
+import { CardCatalogEntry } from '../../models/card-catalog.model';
+import { CardCatalogService } from '../../services/card-catalog.service';
 
 interface Participant {
   id: number;
@@ -63,16 +63,16 @@ export class TournamentComponent {
   nick = '';
   deck = '';
   error = '';
-  leaders: LeaderCatalogEntry[] = [];
+  leaders: CardCatalogEntry[] = [];
   leaderSearchOpen = false;
 
-  constructor(private readonly leaderCatalog: LeaderCatalogService) {
-    this.leaderCatalog.getLeaders().subscribe((leaders) => {
+  constructor(private readonly cardCatalog: CardCatalogService) {
+    this.cardCatalog.getLeaders().subscribe((leaders) => {
       this.leaders = leaders;
     });
   }
 
-  get leaderSuggestions(): LeaderCatalogEntry[] {
+  get leaderSuggestions(): CardCatalogEntry[] {
     const query = this.normalize(this.deck);
     if (!this.leaderSearchOpen || query.length < 2) return [];
     return this.leaders
@@ -82,7 +82,7 @@ export class TournamentComponent {
       .slice(0, 8);
   }
 
-  selectLeader(leader: LeaderCatalogEntry): void {
+  selectLeader(leader: CardCatalogEntry): void {
     this.deck = leader.code;
     this.leaderSearchOpen = false;
   }

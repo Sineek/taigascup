@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { Observable, map, take } from 'rxjs';
 import {
   ImageLibraryCategory,
   LibraryImage,
 } from '../../models/image-library.model';
+import { CardCatalogService } from '../../services/card-catalog.service';
 import { ImageLibraryService } from '../../services/image-library.service';
 
 @Component({
@@ -27,16 +28,37 @@ export class ImageLibraryComponent implements OnInit {
   collection = 'all';
   loading = true;
 
-  constructor(private readonly libraryService: ImageLibraryService) {}
+  constructor(
+    private readonly libraryService: ImageLibraryService,
+    private readonly cardCatalog: CardCatalogService,
+  ) {}
 
   ngOnInit(): void {
-    this.libraryService
-      .getManifest()
+    this.loadImages()
       .pipe(take(1))
-      .subscribe((manifest) => {
-        this.images = manifest[this.category] ?? [];
+      .subscribe((images) => {
+        this.images = images;
         this.loading = false;
       });
+  }
+
+  private loadImages(): Observable<LibraryImage[]> {
+    if (this.category === 'leaders') {
+      // Líderes vêm do catálogo único de cartas, o mesmo usado nas demais telas.
+      return this.cardCatalog.getLeaders().pipe(
+        map((leaders) =>
+          leaders.map((leader) => ({
+            name: `${leader.code} ${leader.name}`,
+            fileName: leader.code,
+            collection: this.cardCatalog.collectionOf(leader.code),
+            path: leader.image,
+            thumbnail: leader.thumbnail,
+            category: 'leaders' as const,
+          })),
+        ),
+      );
+    }
+    return this.libraryService.getManifest().pipe(map((manifest) => manifest.wheels ?? []));
   }
 
   get collections(): string[] {

@@ -27,7 +27,7 @@
                 (mousedown)="$event.preventDefault()"
                 (click)="selectLeader(leader)"
               >
-                <img [src]="leader.image" [alt]="leader.name" loading="lazy">
+                <img [src]="leader.thumbnail" [alt]="leader.name" loading="lazy">
                 <span>
                   <strong>{{ leader.name }}</strong>
                   <small>{{ leader.code }}</small>

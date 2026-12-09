@@ -41,8 +41,8 @@
       <span *ngIf="category === 'wheels'">
         Coloque suas imagens em <code>src/assets/library/wheels/&lt;coleção&gt;/</code>.
       </span>
-      <span *ngIf="category === 'backgrounds'">
-        Coloque suas imagens em <code>src/assets/library/backgrounds/&lt;coleção&gt;/</code>.
+      <span *ngIf="category === 'leaders'">
+        Coloque as cartas em <code>src/assets/library/Cards/&lt;coleção&gt;/</code> e o código em <code>card-leaders.json</code>.
       </span>
       <span>Depois execute <code>npm run library:generate</code> ou reinicie <code>npm start</code>.</span>
     </div>
@@ -61,7 +61,7 @@
         [title]="'Usar ' + image.name"
       >
         <div class="thumbnail">
-          <img [src]="image.path" [alt]="image.name" loading="lazy" />
+          <img [src]="image.thumbnail || image.path" [alt]="image.name" loading="lazy" />
         </div>
         <div class="image-info">
           <strong>{{ image.name }}</strong>
