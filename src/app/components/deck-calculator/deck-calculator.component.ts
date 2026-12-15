@@ -9,6 +9,8 @@ interface Rules {
   leaders: Record<string, number>;
   cards: Record<string, number>;
   unlimitedCopies?: string[];
+  rarityPointCaps?: Record<string, number>;
+  cardRarities?: Record<string, string>;
 }
 
 interface DeckLine {
@@ -77,6 +79,14 @@ export class DeckCalculatorComponent {
     return this.lineTotal(line) >= (this.rules?.pointCap ?? 100);
   }
 
+  /** Pontos por cópia, limitados ao teto da raridade (C/UC: 4, R: 6). */
+  private cardPoints(code: string): number {
+    const points = this.rules?.cards[code] ?? 0;
+    const rarity = this.rules?.cardRarities?.[code];
+    const cap = rarity ? this.rules?.rarityPointCaps?.[rarity] : undefined;
+    return cap === undefined ? points : Math.min(points, cap);
+  }
+
   calculate(): void {
     this.error = '';
     this.evaluated = false;
@@ -136,7 +146,7 @@ export class DeckCalculatorComponent {
     this.cards = [...counts].map(([code, quantity]) => ({
       code,
       quantity,
-      points: this.rules!.cards[code] ?? 0,
+      points: this.cardPoints(code),
     }));
     this.total = this.leader.points + this.cards.reduce(
       (sum, card) => sum + card.quantity * card.points, 0,

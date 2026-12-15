@@ -8,7 +8,12 @@ interface Rules {
   pointCap: number;
   leaders: Record<string, number>;
   cards: Record<string, number>;
+  cardRarities?: Record<string, string>;
 }
+
+const RARITY_LABELS: Record<string, string> = {
+  vanilla: 'Vanilla', common: 'C', uncommon: 'UC', rare: 'R', superRare: 'SR', secretRare: 'SEC',
+};
 
 @Component({
   selector: 'app-scoring-admin',
@@ -74,6 +79,11 @@ export class ScoringAdminComponent {
 
   cardImagePath(code: string): string {
     return this.cardCatalog.imageUrl(code);
+  }
+
+  rarityLabel(code: string): string {
+    const rarity = this.rules?.cardRarities?.[code];
+    return rarity ? ` (${RARITY_LABELS[rarity] ?? rarity})` : '';
   }
 
   imageLoadError(code: string): void {
